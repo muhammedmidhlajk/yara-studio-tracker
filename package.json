@@ -1,0 +1,13 @@
+{
+  "name": "yara-official-studio-tracker",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Installable YARA OFFICIAL Studio Tracker PWA",
+  "scripts": {
+    "start": "npx serve dist -l 4173",
+    "preview": "npx serve dist -l 4173"
+  },
+  "devDependencies": {
+    "serve": "^14.2.4"
+  }
+}

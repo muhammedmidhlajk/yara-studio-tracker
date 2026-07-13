@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
 const input = "dist/assets/index-yara-black-v22.js";
-const output = "dist/assets/index-yara-cloud-v23.js";
+const output = "dist/assets/index-yara-cloud-v24.js";
 let source = fs.readFileSync(input, "utf8");
 
 function replaceExact(find, replacement, label) {
@@ -50,16 +50,16 @@ fs.writeFileSync(output, source);
 for (const htmlPath of ["dist/index.html", "dist/client/index.html"]) {
   let html = fs.readFileSync(htmlPath, "utf8");
   html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/g, "");
-  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v23.js"></script>');
+  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v24.js"></script>');
   fs.writeFileSync(htmlPath, html);
 }
 
 let sw = fs.readFileSync("dist/sw.js", "utf8");
-sw = sw.replaceAll("assets/index-yara-black-v22.js", "assets/index-yara-cloud-v23.js");
-sw = sw.replaceAll('revision:"yara-black-v22"', 'revision:"yara-cloud-v23"');
+sw = sw.replace(/assets\/index-yara-(?:black-v22|cloud-v\d+)\.js/g, "assets/index-yara-cloud-v24.js");
+sw = sw.replace(/revision:"yara-(?:black-v22|cloud-v\d+)"/g, 'revision:"yara-cloud-v24"');
 fs.writeFileSync("dist/sw.js", sw);
 
-fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v23.js");
+fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v24.js");
 fs.copyFileSync("dist/sw.js", "dist/client/sw.js");
 
 console.log(`Wrote ${output} (${source.length} bytes)`);

@@ -1,31 +1,30 @@
 # YARA OFFICIAL — Studio Tracker
 
-An installable, role-based studio tracking PWA.
+An installable, role-based studio tracking PWA connected to Supabase cloud storage.
 
-The current version includes a four-state workflow (Not Started, Ongoing, Hold, and Done), automatic work-event timestamps, complete Excel/PDF reporting, and an all-black-and-white interface.
+## Cloud features
 
-Excel exports include Summary, By Brand, By Designer Month, Designers Full Info, Tasks This Month, All Tasks Detailed, Status History, Daily Updates, and Work Dues sheets. Export PDF downloads a complete multi-page PDF containing the same detailed report sections without relying on the browser print dialog.
+- Supabase Authentication for administrator and designer sign-in.
+- Shared cloud data for brands, deliverables, tasks, daily updates, status history, and studio settings.
+- Row-level security keeps designers limited to their own assigned work.
+- Automatic profiles for newly invited designer accounts.
+- Near-live updates across open devices.
+- Secure password recovery from the sign-in page.
 
-The PDF uses landscape table layouts with aligned column headers, wrapped cells, section separators, and page numbering for easier review.
+## Workflow and reports
 
-Admin Settings includes black/white theme selection, studio naming, default designer credentials, recovery-code management, and YARA OFFICIAL password changes. The login page provides recovery-code-based password reset.
+The tracker includes Not Started, Ongoing, Hold, and Done states, work-event timestamps, overdue tracking, and a detailed landscape PDF report with clear tables and page numbering.
 
-Reports export directly to a professional landscape PDF with Helvetica typography, bordered tables, shaded headers, wrapped cells, repeated table headers, and page numbering. Excel export is intentionally removed.
+## Sign in
 
-## Demo access
+Use the administrator email invited through Supabase. Use **Forgot password?** on the sign-in page to set or reset the password.
 
-- Admin portal: `admin` / `yara2026`
-- Designer portal: `aisha` / `designer123`
-- Other demo designer IDs: `leo`, `priya`, and `marcus` (same password)
+To add a designer securely, invite the designer in **Supabase → Authentication → Users**. Their profile will appear automatically after account creation.
 
 ## Run locally
 
-1. Run `npm install`.
-2. Run `npm start`.
-3. Open `http://localhost:4173`.
-
-The app stores data on the current device when Supabase is not configured. The header banner always shows the active storage mode.
+Serve the `dist` folder with any static web server, then open the local URL in a browser.
 
 ## Install as an app
 
-Open the site in Chrome or Edge, then use the browser's **Install app** option. The included service worker and web manifest enable standalone installation and offline loading.
+Open the published site in Chrome or Edge, then use the browser's **Install app** option.

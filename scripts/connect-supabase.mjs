@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
 const input = "dist/assets/index-yara-black-v22.js";
-const output = "dist/assets/index-yara-cloud-v32.js";
+const output = "dist/assets/index-yara-cloud-v33.js";
 let source = fs.readFileSync(input, "utf8");
 
 function replaceExact(find, replacement, label) {
@@ -27,6 +27,14 @@ adapter = adapter
     'subscribe(e,t){let n=``;return setInterval(async()=>{try{let e=await YZLoadState(),r=JSON.stringify(e);r!==n&&(n=r,t(r))}catch{}},3500),()=>{}}',
     'subscribe(e,t){let n=``,r=setInterval(async()=>{try{let e=await YZLoadState(),r=JSON.stringify(e);r!==n&&(n=r,t(r))}catch{}},3500);return()=>clearInterval(r)}'
   );
+adapter = adapter.replace(
+  'for(let t of e.brands||[]){YZAssert((await YZClient.from(`deliverable_types`).delete().eq(`brand_id`,t.id)).error);let e=(t.deliverables||[]).map(e=>({brand_id:t.id,name:e}));e.length&&YZAssert((await YZClient.from(`deliverable_types`).insert(e)).error)}',
+  'for(let t of e.brands||[]){let{data:n,error:r}=await YZClient.from(`deliverable_types`).select(`id,name`).eq(`brand_id`,t.id);YZAssert(r);let i=[...new Map((t.deliverables||[]).map(e=>String(e||``).trim()).filter(Boolean).map(e=>[e.toLowerCase(),e])).values()],a=new Set(i.map(e=>e.toLowerCase())),o=new Set((n||[]).map(e=>String(e.name||``).toLowerCase()));for(let e of n||[])a.has(String(e.name||``).toLowerCase())||YZAssert((await YZClient.from(`deliverable_types`).delete().eq(`id`,e.id)).error);let s=i.filter(e=>!o.has(e.toLowerCase())).map(e=>({brand_id:t.id,name:e}));s.length&&YZAssert((await YZClient.from(`deliverable_types`).insert(s)).error)}'
+);
+adapter = adapter.replace(
+  'async set(e,t){let n=typeof t===`string`?JSON.parse(t):t;return await YZSaveState(n),{key:e,value:JSON.stringify(n)}}',
+  'async set(e,t){let n=typeof t===`string`?JSON.parse(t):t;return globalThis.YZSaveQueue=(globalThis.YZSaveQueue||Promise.resolve()).catch(()=>{}).then(()=>YZSaveState(n)),await globalThis.YZSaveQueue,{key:e,value:JSON.stringify(n)}}'
+);
 let login = fs.readFileSync("scripts/cloud-login.txt", "utf8").trim();
 const designers = fs.readFileSync("scripts/cloud-designers.txt", "utf8").trim();
 
@@ -124,11 +132,11 @@ fs.writeFileSync(output, source);
 for (const htmlPath of ["dist/index.html", "dist/client/index.html"]) {
   let html = fs.readFileSync(htmlPath, "utf8");
   html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/g, "");
-  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v32.js"></script>');
+  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v33.js"></script>');
   fs.writeFileSync(htmlPath, html);
 }
 
-const sw = `const YARA_VERSION = "v32";
+const sw = `const YARA_VERSION = "v33";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -157,7 +165,7 @@ const registerSw = `if ("serviceWorker" in navigator) {
 }`;
 fs.writeFileSync("dist/registerSW.js", registerSw);
 
-fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v32.js");
+fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v33.js");
 fs.copyFileSync("dist/sw.js", "dist/client/sw.js");
 fs.copyFileSync("dist/registerSW.js", "dist/client/registerSW.js");
 

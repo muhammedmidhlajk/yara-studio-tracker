@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
 const input = "dist/assets/index-yara-black-v22.js";
-const output = "dist/assets/index-yara-cloud-v25.js";
+const output = "dist/assets/index-yara-cloud-v26.js";
 let source = fs.readFileSync(input, "utf8");
 
 function replaceExact(find, replacement, label) {
@@ -44,22 +44,42 @@ replaceExact(
   "changeOfficialPassword=()=>{alert(`Use Forgot password on the sign-in page to securely change your Supabase password.`);return!1}",
   "Supabase password management"
 );
+replaceExact(
+  '};u();let m=[{Metric:`Report month`',
+  '};r.push(`1 1 1 rg 0 0 595 842 re f\nBT /FB 68 Tf 0 0 0 rg 228 768 Td (yara) Tj ET\n.84 .84 .84 rg 94 750 407 12 re f\nBT /F1 7 Tf 0 0 0 rg 273 753 Td (Monthly Report) Tj ET\n`),u();let m=[{Metric:`Report month`',
+  "portrait PDF cover"
+);
+replaceExact(
+  'let k=r.length;r=r.map((e,t)=>e+`.7 .7 .7 RG',
+  'let k=r.length;r=r.map((e,t)=>t===0?e:e+`.7 .7 .7 RG',
+  "omit footer from PDF cover"
+);
+replaceExact(
+  '(Page ${t+1} of ${k}) Tj ET',
+  '(Page ${t} of ${k-1}) Tj ET',
+  "number PDF report pages after cover"
+);
+replaceExact(
+  'N[n]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 612] /Resources << /Font << /F1 ${j} 0 R /FB ${M} 0 R >>',
+  'N[n]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${t===0?`595 842`:`842 612`}] /Resources << /Font << /F1 ${j} 0 R /FB ${M} 0 R >>',
+  "portrait cover and landscape report pages"
+);
 
 fs.writeFileSync(output, source);
 
 for (const htmlPath of ["dist/index.html", "dist/client/index.html"]) {
   let html = fs.readFileSync(htmlPath, "utf8");
   html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/g, "");
-  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v25.js"></script>');
+  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v26.js"></script>');
   fs.writeFileSync(htmlPath, html);
 }
 
 let sw = fs.readFileSync("dist/sw.js", "utf8");
-sw = sw.replace(/assets\/index-yara-(?:black-v22|cloud-v\d+)\.js/g, "assets/index-yara-cloud-v25.js");
-sw = sw.replace(/revision:"yara-(?:black-v22|cloud-v\d+)"/g, 'revision:"yara-cloud-v25"');
+sw = sw.replace(/assets\/index-yara-(?:black-v22|cloud-v\d+)\.js/g, "assets/index-yara-cloud-v26.js");
+sw = sw.replace(/revision:"yara-(?:black-v22|cloud-v\d+)"/g, 'revision:"yara-cloud-v26"');
 fs.writeFileSync("dist/sw.js", sw);
 
-fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v25.js");
+fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v26.js");
 fs.copyFileSync("dist/sw.js", "dist/client/sw.js");
 
 console.log(`Wrote ${output} (${source.length} bytes)`);

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
 const input = "dist/assets/index-yara-black-v22.js";
-const output = "dist/assets/index-yara-cloud-v30.js";
+const output = "dist/assets/index-yara-cloud-v31.js";
 let source = fs.readFileSync(input, "utf8");
 
 function replaceExact(find, replacement, label) {
@@ -56,16 +56,21 @@ replaceSection("function H7(", "function U7(", login, "Supabase login");
 replaceSection("function J7(", "function Y7(", designers, "cloud designer form");
 replaceExact("M7=()=>Math.random().toString(36).slice(2,10)", "M7=()=>crypto.randomUUID()", "UUID generation");
 replaceExact("let D=e=>s(e),O=()=>{s(null),p(`dashboard`)}", "let D=e=>{e.data&&t(z7(e.data)),s({role:e.role,designerId:e.designerId})},O=()=>{YZCloud.signOut(),s(null),p(`dashboard`)}", "cloud session handoff");
+replaceExact(
+  'k=(0,b.useCallback)(async e=>{t(e);try{await LZ.set(A7,JSON.stringify(e))}catch{a(`Changes are showing locally but couldn\'t be saved to shared storage.`)}},[])',
+  'k=(0,b.useCallback)(async e=>{t(e);try{await LZ.set(A7,JSON.stringify(e)),a(null)}catch{a(`Changes are showing locally but couldn\'t be saved to shared storage.`)}},[])',
+  "clear storage warning after a successful save"
+);
 replaceSection(
   ",M=(t,n,r)=>{",
   ",N=t=>{",
-  ',M=async(t,n,r)=>{await YZCloud.createDesigner(String(t||``).trim(),String(n||``).trim().toLowerCase(),String(r||``));let i=z7(await YZLoadState());await k(i);return!0}',
+  ',M=async(t,n,r)=>{await YZCloud.createDesigner(String(t||``).trim(),String(n||``).trim().toLowerCase(),String(r||``));let i=z7(await YZLoadState());t(i),a(null);return!0}',
   "secure designer creation"
 );
 replaceSection(
   ",N=t=>{",
   ",ee=t=>{",
-  ',N=async t=>{await YZCloud.deleteDesigner(t);let n=z7(await YZLoadState());await k(n);return!0}',
+  ',N=async n=>{await YZCloud.deleteDesigner(n);let r=z7(await YZLoadState());t(r),a(null);return!0}',
   "permanent designer deletion"
 );
 replaceExact(
@@ -99,11 +104,11 @@ fs.writeFileSync(output, source);
 for (const htmlPath of ["dist/index.html", "dist/client/index.html"]) {
   let html = fs.readFileSync(htmlPath, "utf8");
   html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/g, "");
-  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v30.js"></script>');
+  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v31.js"></script>');
   fs.writeFileSync(htmlPath, html);
 }
 
-const sw = `const YARA_VERSION = "v30";
+const sw = `const YARA_VERSION = "v31";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -132,7 +137,7 @@ const registerSw = `if ("serviceWorker" in navigator) {
 }`;
 fs.writeFileSync("dist/registerSW.js", registerSw);
 
-fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v30.js");
+fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v31.js");
 fs.copyFileSync("dist/sw.js", "dist/client/sw.js");
 fs.copyFileSync("dist/registerSW.js", "dist/client/registerSW.js");
 

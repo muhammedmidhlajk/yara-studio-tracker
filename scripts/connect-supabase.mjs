@@ -1,13 +1,20 @@
 import fs from "node:fs";
 
 const input = "dist/assets/index-yara-black-v22.js";
-const output = "dist/assets/index-yara-cloud-v33.js";
+const output = "dist/assets/index-yara-cloud-v34.js";
 let source = fs.readFileSync(input, "utf8");
+const printLogoHex = fs.readFileSync("scripts/yara-print-logo.hex", "utf8").trim();
 
 function replaceExact(find, replacement, label) {
   const count = source.split(find).length - 1;
   if (count !== 1) throw new Error(`${label}: expected one match, found ${count}`);
   source = source.replace(find, replacement);
+}
+
+function replaceCount(find, replacement, expected, label) {
+  const count = source.split(find).length - 1;
+  if (count !== expected) throw new Error(`${label}: expected ${expected} matches, found ${count}`);
+  source = source.split(find).join(replacement);
 }
 
 function replaceSection(startMarker, endMarker, replacement, label) {
@@ -88,7 +95,7 @@ replaceExact(
 );
 replaceExact(
   'u=()=>{r.push(`0 0 0 rg 24 558 794 30 re f\\nBT /FB 15 Tf 1 1 1 rg 36 568 Td (YARA OFFICIAL - STUDIO TRACKER REPORT) Tj ET\\nBT /F1 8 Tf .3 .3 .3 rg 36 544 Td (${l(Q7(t))} | Complete operational report) Tj ET\\n`),i=r.length-1,o=530,a=0}',
-  'u=()=>{r.push(`1 1 1 rg 0 0 595 842 re f\\nBT /FB 68 Tf 0 0 0 rg 228 768 Td (yara) Tj ET\\n.84 .84 .84 rg 94 750 407 12 re f\\nBT /F1 7 Tf 0 0 0 rg 273 753 Td (Monthly Report) Tj ET\\nBT /F1 8 Tf .3 .3 .3 rg 24 733 Td (${l(Q7(t))} | Complete operational report) Tj ET\\n`),i=r.length-1,o=716,a=0}',
+  'u=()=>{r.push(`1 1 1 rg 0 0 595 842 re f\\nq 240 0 0 48 178 770 cm /Im1 Do Q\\n.84 .84 .84 rg 94 750 407 12 re f\\nBT /F1 7 Tf 0 0 0 rg 273 753 Td (Monthly Report) Tj ET\\nBT /F1 8 Tf .3 .3 .3 rg 24 733 Td (${l(Q7(t))} | Complete operational report) Tj ET\\n`),i=r.length-1,o=716,a=0}',
   "branded portrait PDF page header"
 );
 replaceExact(
@@ -122,21 +129,34 @@ replaceExact(
   "portrait PDF page number"
 );
 replaceExact(
+  'let A=r.length,j=3+2*A,M=j+1,N=[]',
+  'let A=r.length,j=3+2*A,M=j+1,W=M+1,N=[]',
+  "reserve PDF object for company logo"
+);
+replaceExact(
   'N[n]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 612] /Resources << /Font << /F1 ${j} 0 R /FB ${M} 0 R >>',
-  'N[n]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${j} 0 R /FB ${M} 0 R >>',
+  'N[n]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${j} 0 R /FB ${M} 0 R >> /XObject << /Im1 ${W} 0 R >>',
   "portrait A4 report pages"
 );
+replaceExact(
+  'N[M]=`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>`;let P=`%PDF-1.4\\n%YARA\\n`',
+  'N[M]=`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>`;N[W]=`<< /Type /XObject /Subtype /Image /Width 300 /Height 60 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /ASCIIHexDecode /Length '+String(printLogoHex.length+1)+' >>\\nstream\\n'+printLogoHex+'>\\nendstream`;let P=`%PDF-1.4\\n%YARA\\n`',
+  "embed supplied company logo in PDF"
+);
+replaceCount('for(let e=1;e<=M;e++)', 'for(let e=1;e<=W;e++)', 2, "include logo in PDF object loops");
+replaceExact('xref\\n0 ${M+1}', 'xref\\n0 ${W+1}', "include logo in PDF xref count");
+replaceExact('/Size ${M+1}', '/Size ${W+1}', "include logo in PDF trailer size");
 
 fs.writeFileSync(output, source);
 
 for (const htmlPath of ["dist/index.html", "dist/client/index.html"]) {
   let html = fs.readFileSync(htmlPath, "utf8");
   html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/g, "");
-  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v33.js"></script>');
+  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v34.js"></script>');
   fs.writeFileSync(htmlPath, html);
 }
 
-const sw = `const YARA_VERSION = "v33";
+const sw = `const YARA_VERSION = "v34";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -165,7 +185,7 @@ const registerSw = `if ("serviceWorker" in navigator) {
 }`;
 fs.writeFileSync("dist/registerSW.js", registerSw);
 
-fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v33.js");
+fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v34.js");
 fs.copyFileSync("dist/sw.js", "dist/client/sw.js");
 fs.copyFileSync("dist/registerSW.js", "dist/client/registerSW.js");
 

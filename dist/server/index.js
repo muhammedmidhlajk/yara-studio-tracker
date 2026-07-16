@@ -60,11 +60,12 @@ async function createDesigner(request, env) {
     return json({ error: "Invalid designer details." }, 400);
   }
   const name = String(input.name || "").trim();
-  const email = String(input.email || "").trim().toLowerCase();
+  const userId = String(input.userId || "").trim().toLowerCase();
+  const email = `${userId}@designer.yaraofficial.com`;
   const password = String(input.password || "");
   if (!name) return json({ error: "Enter the designer full name." }, 400);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return json({ error: "Enter a valid designer email address." }, 400);
+  if (!/^[a-z0-9._-]{3,32}$/.test(userId)) {
+    return json({ error: "Use 3 to 32 letters, numbers, dots, underscores, or hyphens for the User ID." }, 400);
   }
   if (password.length < 8) {
     return json({ error: "Use a password with at least 8 characters." }, 400);
@@ -88,6 +89,9 @@ async function createDesigner(request, env) {
   const created = await createResponse.json().catch(() => ({}));
   if (!createResponse.ok) {
     const message = created.msg || created.message || created.error_description;
+    if (String(message || "").toLowerCase().includes("already")) {
+      return json({ error: "This User ID already exists. Choose another User ID." }, 409);
+    }
     return json({ error: message || "Could not create the designer account." }, createResponse.status);
   }
 
@@ -108,5 +112,5 @@ async function createDesigner(request, env) {
     return json({ error: "The account was created, but its designer profile could not be prepared." }, 500);
   }
 
-  return json({ id: created.id, email, display_name: name }, 201);
+  return json({ id: created.id, user_id: userId, display_name: name }, 201);
 }

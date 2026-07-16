@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
 const input = "dist/assets/index-yara-black-v22.js";
-const output = "dist/assets/index-yara-cloud-v28.js";
+const output = "dist/assets/index-yara-cloud-v29.js";
 let source = fs.readFileSync(input, "utf8");
 
 function replaceExact(find, replacement, label) {
@@ -27,12 +27,28 @@ adapter = adapter
     'subscribe(e,t){let n=``;return setInterval(async()=>{try{let e=await YZLoadState(),r=JSON.stringify(e);r!==n&&(n=r,t(r))}catch{}},3500),()=>{}}',
     'subscribe(e,t){let n=``,r=setInterval(async()=>{try{let e=await YZLoadState(),r=JSON.stringify(e);r!==n&&(n=r,t(r))}catch{}},3500);return()=>clearInterval(r)}'
   );
-const login = fs.readFileSync("scripts/cloud-login.txt", "utf8").trim();
+let login = fs.readFileSync("scripts/cloud-login.txt", "utf8").trim();
 const designers = fs.readFileSync("scripts/cloud-designers.txt", "utf8").trim();
 
 adapter = adapter.replace(
+  'async login(e,t,n){if(!YZClient)throw Error(`Supabase could not load. Check your internet connection.`);let{error:r}=await YZClient.auth.signInWithPassword({email:e.trim(),password:t});if(r)throw r;let i=await YZCurrentProfile();if(i.role!==n)throw await YZClient.auth.signOut(),Error(n===`admin`?`This account is not a YARA administrator.`:`This account is not a designer.`);let a=await YZLoadState();return{role:i.role,designerId:i.role===`designer`?i.id:void 0,data:a}}',
+  'async login(e,t,n){if(!YZClient)throw Error(`Supabase could not load. Check your internet connection.`);let r=e.trim().toLowerCase(),i=n===`designer`&&!r.includes(`@`)?`${r}@designer.yaraofficial.com`:r,{error:a}=await YZClient.auth.signInWithPassword({email:i,password:t});if(a)throw a;let o=await YZCurrentProfile();if(o.role!==n)throw await YZClient.auth.signOut(),Error(n===`admin`?`This account is not a YARA administrator.`:`This account is not a designer.`);let s=await YZLoadState();return{role:o.role,designerId:o.role===`designer`?o.id:void 0,data:s}}'
+);
+adapter = adapter.replace(
+  'username:e.login_email||``',
+  'username:(e.login_email||``).endsWith(`@designer.yaraofficial.com`)?e.login_email.slice(0,-`@designer.yaraofficial.com`.length):e.login_email||``'
+);
+
+login = login
+  .replace('!i.trim()||!o){d(`Enter both email and password.`)', '!i.trim()||!o){d(`Enter both ${n===`designer`?`user ID`:`email`} and password.`)')
+  .replace('className:`st-label`,children:`Email`', 'className:`st-label`,children:n===`designer`?`User ID`:`Email`')
+  .replace('className:`st-input`,type:`email`,placeholder:`name@example.com`', 'className:`st-input`,type:n===`designer`?`text`:`email`,placeholder:n===`designer`?`e.g. midlaj`:`name@example.com`')
+  .replace('autoComplete:`email`', 'autoComplete:`username`')
+  .replace('`Use the designer email invited by YARA OFFICIAL.`', '`Use the User ID and password given by YARA OFFICIAL.`');
+
+adapter = adapter.replace(
   "},async signOut(){YZClient&&await YZClient.auth.signOut()}",
-  "},async createDesigner(e,t,n){let{data:r}=await YZClient.auth.getSession(),i=r?.session?.access_token;if(!i)throw Error(`Your administrator session has expired. Please sign in again.`);let a=await fetch(`/api/designers`,{method:`POST`,headers:{Authorization:`Bearer ${i}`,[`Content-Type`]:`application/json`},body:JSON.stringify({name:e,email:t,password:n})}),o=await a.json().catch(()=>({}));if(!a.ok)throw Error(o.error||`Could not add the designer.`);return o},async signOut(){YZClient&&await YZClient.auth.signOut()}"
+  "},async createDesigner(e,t,n){let{data:r}=await YZClient.auth.getSession(),i=r?.session?.access_token;if(!i)throw Error(`Your administrator session has expired. Please sign in again.`);let a=await fetch(`/api/designers`,{method:`POST`,headers:{Authorization:`Bearer ${i}`,[`Content-Type`]:`application/json`},body:JSON.stringify({name:e,userId:t,password:n})}),o=await a.json().catch(()=>({}));if(!a.ok)throw Error(o.error||`Could not add the designer.`);return o},async signOut(){YZClient&&await YZClient.auth.signOut()}"
 );
 
 replaceSection("var jZ=", ",RZ=", adapter, "Supabase adapter");
@@ -77,11 +93,11 @@ fs.writeFileSync(output, source);
 for (const htmlPath of ["dist/index.html", "dist/client/index.html"]) {
   let html = fs.readFileSync(htmlPath, "utf8");
   html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/g, "");
-  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v28.js"></script>');
+  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v29.js"></script>');
   fs.writeFileSync(htmlPath, html);
 }
 
-const sw = `const YARA_VERSION = "v28";
+const sw = `const YARA_VERSION = "v29";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -110,7 +126,7 @@ const registerSw = `if ("serviceWorker" in navigator) {
 }`;
 fs.writeFileSync("dist/registerSW.js", registerSw);
 
-fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v28.js");
+fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v29.js");
 fs.copyFileSync("dist/sw.js", "dist/client/sw.js");
 fs.copyFileSync("dist/registerSW.js", "dist/client/registerSW.js");
 

@@ -19,7 +19,7 @@ The tracker includes Not Started, Ongoing, Hold, and Done states, work-event tim
 
 Use the administrator email invited through Supabase. Use **Forgot password?** on the sign-in page to set or reset the password.
 
-Administrators can add a designer directly from the **Designers** tab using the designer's full name, login email, and temporary password.
+Administrators can add a designer directly from the **Designers** tab using the designer's full name, User ID, and temporary password. Designers sign in with that User ID; administrators continue to sign in with email.
 
 ## Run locally
 

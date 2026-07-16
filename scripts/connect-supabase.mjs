@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
 const input = "dist/assets/index-yara-black-v22.js";
-const output = "dist/assets/index-yara-cloud-v27.js";
+const output = "dist/assets/index-yara-cloud-v28.js";
 let source = fs.readFileSync(input, "utf8");
 
 function replaceExact(find, replacement, label) {
@@ -77,16 +77,41 @@ fs.writeFileSync(output, source);
 for (const htmlPath of ["dist/index.html", "dist/client/index.html"]) {
   let html = fs.readFileSync(htmlPath, "utf8");
   html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/g, "");
-  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v27.js"></script>');
+  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v28.js"></script>');
   fs.writeFileSync(htmlPath, html);
 }
 
-let sw = fs.readFileSync("dist/sw.js", "utf8");
-sw = sw.replace(/assets\/index-yara-(?:black-v22|cloud-v\d+)\.js/g, "assets/index-yara-cloud-v27.js");
-sw = sw.replace(/revision:"yara-(?:black-v22|cloud-v\d+)"/g, 'revision:"yara-cloud-v27"');
+const sw = `const YARA_VERSION = "v28";
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.map(key => caches.delete(key)));
+    await self.clients.claim();
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    await Promise.all(windows.map(client => client.navigate(client.url)));
+  })());
+});
+self.addEventListener("fetch", event => {
+  if (event.request.method !== "GET") return;
+  event.respondWith(fetch(event.request, { cache: "no-store" }));
+});
+`;
 fs.writeFileSync("dist/sw.js", sw);
 
-fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v27.js");
+const registerSw = `if ("serviceWorker" in navigator) {
+  window.addEventListener("load", async () => {
+    const registration = await navigator.serviceWorker.register("/sw.js", {
+      scope: "/",
+      updateViaCache: "none",
+    });
+    registration.update();
+  });
+}`;
+fs.writeFileSync("dist/registerSW.js", registerSw);
+
+fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v28.js");
 fs.copyFileSync("dist/sw.js", "dist/client/sw.js");
+fs.copyFileSync("dist/registerSW.js", "dist/client/registerSW.js");
 
 console.log(`Wrote ${output} (${source.length} bytes)`);

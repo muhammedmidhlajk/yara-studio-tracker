@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
 const input = "dist/assets/index-yara-black-v22.js";
-const output = "dist/assets/index-yara-cloud-v31.js";
+const output = "dist/assets/index-yara-cloud-v32.js";
 let source = fs.readFileSync(input, "utf8");
 
 function replaceExact(find, replacement, label) {
@@ -79,24 +79,44 @@ replaceExact(
   "Supabase password management"
 );
 replaceExact(
-  '};u();let m=[{Metric:`Report month`',
-  '};r.push(`1 1 1 rg 0 0 595 842 re f\nBT /FB 68 Tf 0 0 0 rg 228 768 Td (yara) Tj ET\n.84 .84 .84 rg 94 750 407 12 re f\nBT /F1 7 Tf 0 0 0 rg 273 753 Td (Monthly Report) Tj ET\n`),u();let m=[{Metric:`Report month`',
-  "portrait PDF cover"
+  'u=()=>{r.push(`0 0 0 rg 24 558 794 30 re f\\nBT /FB 15 Tf 1 1 1 rg 36 568 Td (YARA OFFICIAL - STUDIO TRACKER REPORT) Tj ET\\nBT /F1 8 Tf .3 .3 .3 rg 36 544 Td (${l(Q7(t))} | Complete operational report) Tj ET\\n`),i=r.length-1,o=530,a=0}',
+  'u=()=>{r.push(`1 1 1 rg 0 0 595 842 re f\\nBT /FB 68 Tf 0 0 0 rg 228 768 Td (yara) Tj ET\\n.84 .84 .84 rg 94 750 407 12 re f\\nBT /F1 7 Tf 0 0 0 rg 273 753 Td (Monthly Report) Tj ET\\nBT /F1 8 Tf .3 .3 .3 rg 24 733 Td (${l(Q7(t))} | Complete operational report) Tj ET\\n`),i=r.length-1,o=716,a=0}',
+  "branded portrait PDF page header"
 );
 replaceExact(
-  'let k=r.length;r=r.map((e,t)=>e+`.7 .7 .7 RG',
-  'let k=r.length;r=r.map((e,t)=>t===0?e:e+`.7 .7 .7 RG',
-  "omit footer from PDF cover"
+  'p=(e,t,n)=>{o<90&&u(),',
+  'p=(e,t,n)=>{let q=547/t.reduce((e,t)=>e+t.w,0);t=t.map(e=>({...e,w:e.w*q}));o<120&&u(),',
+  "fit detailed report tables to portrait page width"
 );
 replaceExact(
-  '(Page ${t+1} of ${k}) Tj ET',
-  '(Page ${t} of ${k-1}) Tj ET',
-  "number PDF report pages after cover"
+  '.92 .92 .92 rg .65 .65 .65 RG 24 ${o-20} 794 20 re B',
+  '.92 .92 .92 rg .65 .65 .65 RG 24 ${o-20} 547 20 re B',
+  "portrait section heading width"
+);
+replaceExact(
+  'a=()=>{o<60&&u();',
+  'a=()=>{o<80&&u();',
+  "portrait table header page break"
+);
+replaceExact(
+  'o-h<34&&(u(),a())',
+  'o-h<50&&(u(),a())',
+  "portrait table row page break"
+);
+replaceExact(
+  '24 24 m 818 24 l S',
+  '24 24 m 571 24 l S',
+  "portrait PDF footer rule"
+);
+replaceExact(
+  '740 12 Td (Page ${t+1} of ${k}) Tj ET',
+  '500 12 Td (Page ${t+1} of ${k}) Tj ET',
+  "portrait PDF page number"
 );
 replaceExact(
   'N[n]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 612] /Resources << /Font << /F1 ${j} 0 R /FB ${M} 0 R >>',
-  'N[n]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${t===0?`595 842`:`842 612`}] /Resources << /Font << /F1 ${j} 0 R /FB ${M} 0 R >>',
-  "portrait cover and landscape report pages"
+  'N[n]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${j} 0 R /FB ${M} 0 R >>',
+  "portrait A4 report pages"
 );
 
 fs.writeFileSync(output, source);
@@ -104,11 +124,11 @@ fs.writeFileSync(output, source);
 for (const htmlPath of ["dist/index.html", "dist/client/index.html"]) {
   let html = fs.readFileSync(htmlPath, "utf8");
   html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/g, "");
-  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v31.js"></script>');
+  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v32.js"></script>');
   fs.writeFileSync(htmlPath, html);
 }
 
-const sw = `const YARA_VERSION = "v31";
+const sw = `const YARA_VERSION = "v32";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -137,7 +157,7 @@ const registerSw = `if ("serviceWorker" in navigator) {
 }`;
 fs.writeFileSync("dist/registerSW.js", registerSw);
 
-fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v31.js");
+fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v32.js");
 fs.copyFileSync("dist/sw.js", "dist/client/sw.js");
 fs.copyFileSync("dist/registerSW.js", "dist/client/registerSW.js");
 

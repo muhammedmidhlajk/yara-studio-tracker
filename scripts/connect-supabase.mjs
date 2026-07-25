@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
 const input = "dist/assets/index-yara-black-v22.js";
-const output = "dist/assets/index-yara-cloud-v34.js";
+const output = "dist/assets/index-yara-cloud-v35.js";
 let source = fs.readFileSync(input, "utf8");
 const printLogoHex = fs.readFileSync("scripts/yara-print-logo.hex", "utf8").trim();
 
@@ -45,6 +45,20 @@ adapter = adapter.replace(
 let login = fs.readFileSync("scripts/cloud-login.txt", "utf8").trim();
 const designers = fs.readFileSync("scripts/cloud-designers.txt", "utf8").trim();
 
+adapter = adapter
+  .replace(
+    'var YZRecovery=location.hash.includes(`type=recovery`)||new URLSearchParams(location.search).get(`type`)===`recovery`',
+    'var YZRecovery=location.hash.includes(`type=recovery`)||new URLSearchParams(location.search).get(`type`)===`recovery`||new URLSearchParams(location.search).has(`code`)'
+  )
+  .replace(
+    'async resetPassword(e){if(!e.trim())throw Error(`Enter your email first.`);let{error:t}=await YZClient.auth.resetPasswordForEmail(e.trim(),{redirectTo:location.origin});if(t)throw t}',
+    'async resetPassword(e){if(!e.trim())throw Error(`Enter your email first.`);let t=new URL(location.origin);t.searchParams.set(`type`,`recovery`);let{error:n}=await YZClient.auth.resetPasswordForEmail(e.trim(),{redirectTo:t.toString()});if(n)throw n}'
+  )
+  .replace(
+    'async updatePassword(e){if(e.length<8)throw Error(`Use at least 8 characters.`);let{error:t}=await YZClient.auth.updateUser({password:e});if(t)throw t;await YZClient.auth.signOut(),history.replaceState({},document.title,location.pathname),YZRecovery=!1}',
+    'async updatePassword(e){if(e.length<8)throw Error(`Use at least 8 characters.`);let{data:t,error:n}=await YZClient.auth.getSession();if(n)throw n;if(!t?.session){let t=new URLSearchParams(location.search).get(`code`);if(t){let{error:e}=await YZClient.auth.exchangeCodeForSession(t);if(e)throw Error(`This reset link has expired or was already used. Request a new password reset email.`)}}let{data:r,error:i}=await YZClient.auth.getSession();if(i)throw i;if(!r?.session)throw Error(`The recovery link is not ready or has expired. Open the newest reset email link and try again.`);let{error:a}=await YZClient.auth.updateUser({password:e});if(a)throw a;await YZClient.auth.signOut(),history.replaceState({},document.title,location.pathname),YZRecovery=!1}'
+  );
+
 adapter = adapter.replace(
   'async login(e,t,n){if(!YZClient)throw Error(`Supabase could not load. Check your internet connection.`);let{error:r}=await YZClient.auth.signInWithPassword({email:e.trim(),password:t});if(r)throw r;let i=await YZCurrentProfile();if(i.role!==n)throw await YZClient.auth.signOut(),Error(n===`admin`?`This account is not a YARA administrator.`:`This account is not a designer.`);let a=await YZLoadState();return{role:i.role,designerId:i.role===`designer`?i.id:void 0,data:a}}',
   'async login(e,t,n){if(!YZClient)throw Error(`Supabase could not load. Check your internet connection.`);let r=e.trim().toLowerCase(),i=n===`designer`&&!r.includes(`@`)?`${r}@designer.yaraofficial.com`:r,{error:a}=await YZClient.auth.signInWithPassword({email:i,password:t});if(a)throw a;let o=await YZCurrentProfile();if(o.role!==n)throw await YZClient.auth.signOut(),Error(n===`admin`?`This account is not a YARA administrator.`:`This account is not a designer.`);let s=await YZLoadState();return{role:o.role,designerId:o.role===`designer`?o.id:void 0,data:s}}'
@@ -60,6 +74,10 @@ login = login
   .replace('className:`st-input`,type:`email`,placeholder:`name@example.com`', 'className:`st-input`,type:n===`designer`?`text`:`email`,placeholder:n===`designer`?`e.g. midlaj`:`name@example.com`')
   .replace('autoComplete:`email`', 'autoComplete:`username`')
   .replace('`Use the designer email invited by YARA OFFICIAL.`', '`Use the User ID and password given by YARA OFFICIAL.`');
+login = login.replace(
+  '[g,_]=(0,b.useState)(``),[v,y]=(0,b.useState)(``),x=e=>',
+  '[g,_]=(0,b.useState)(``),[v,y]=(0,b.useState)(``);(0,b.useEffect)(()=>{let e=YZClient?.auth.onAuthStateChange((e,t)=>{(e===`PASSWORD_RECOVERY`||YZRecovery)&&h(!0)}).data?.subscription;return()=>e?.unsubscribe()},[]);let x=e=>'
+);
 
 adapter = adapter.replace(
   "},async signOut(){YZClient&&await YZClient.auth.signOut()}",
@@ -152,11 +170,11 @@ fs.writeFileSync(output, source);
 for (const htmlPath of ["dist/index.html", "dist/client/index.html"]) {
   let html = fs.readFileSync(htmlPath, "utf8");
   html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/g, "");
-  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v34.js"></script>');
+  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v35.js"></script>');
   fs.writeFileSync(htmlPath, html);
 }
 
-const sw = `const YARA_VERSION = "v34";
+const sw = `const YARA_VERSION = "v35";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -185,7 +203,7 @@ const registerSw = `if ("serviceWorker" in navigator) {
 }`;
 fs.writeFileSync("dist/registerSW.js", registerSw);
 
-fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v34.js");
+fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v35.js");
 fs.copyFileSync("dist/sw.js", "dist/client/sw.js");
 fs.copyFileSync("dist/registerSW.js", "dist/client/registerSW.js");
 

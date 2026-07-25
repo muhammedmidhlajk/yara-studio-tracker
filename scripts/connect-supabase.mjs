@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
 const input = "dist/assets/index-yara-black-v22.js";
-const output = "dist/assets/index-yara-cloud-v35.js";
+const output = "dist/assets/index-yara-cloud-v36.js";
 let source = fs.readFileSync(input, "utf8");
 const printLogoHex = fs.readFileSync("scripts/yara-print-logo.hex", "utf8").trim();
 
@@ -61,11 +61,15 @@ adapter = adapter
 
 adapter = adapter.replace(
   'async login(e,t,n){if(!YZClient)throw Error(`Supabase could not load. Check your internet connection.`);let{error:r}=await YZClient.auth.signInWithPassword({email:e.trim(),password:t});if(r)throw r;let i=await YZCurrentProfile();if(i.role!==n)throw await YZClient.auth.signOut(),Error(n===`admin`?`This account is not a YARA administrator.`:`This account is not a designer.`);let a=await YZLoadState();return{role:i.role,designerId:i.role===`designer`?i.id:void 0,data:a}}',
-  'async login(e,t,n){if(!YZClient)throw Error(`Supabase could not load. Check your internet connection.`);let r=e.trim().toLowerCase(),i=n===`designer`&&!r.includes(`@`)?`${r}@designer.yaraofficial.com`:r,{error:a}=await YZClient.auth.signInWithPassword({email:i,password:t});if(a)throw a;let o=await YZCurrentProfile();if(o.role!==n)throw await YZClient.auth.signOut(),Error(n===`admin`?`This account is not a YARA administrator.`:`This account is not a designer.`);let s=await YZLoadState();return{role:o.role,designerId:o.role===`designer`?o.id:void 0,data:s}}'
+  'async login(e,t,n){if(!YZClient)throw Error(`Supabase could not load. Check your internet connection.`);let r=e.trim().toLowerCase();if(n===`admin`){let e=await fetch(`/api/auth/login`,{method:`POST`,headers:{[`Content-Type`]:`application/json`},body:JSON.stringify({userId:r,password:t})}),n=await e.json().catch(()=>({}));if(!e.ok)throw Error(n.error||`Sign in failed.`);let{error:i}=await YZClient.auth.setSession({access_token:n.access_token,refresh_token:n.refresh_token});if(i)throw i}else{let e=r.includes(`@`)?r:`${r}@designer.yaraofficial.com`,{error:n}=await YZClient.auth.signInWithPassword({email:e,password:t});if(n)throw n}let i=await YZCurrentProfile();if(i.role!==n)throw await YZClient.auth.signOut(),Error(n===`admin`?`This account is not a YARA administrator.`:`This account is not a designer.`);let a=await YZLoadState();return{role:i.role,designerId:i.role===`designer`?i.id:void 0,data:a}}'
 );
 adapter = adapter.replace(
   'username:e.login_email||``',
   'username:(e.login_email||``).endsWith(`@designer.yaraofficial.com`)?e.login_email.slice(0,-`@designer.yaraofficial.com`.length):e.login_email||``'
+);
+adapter = adapter.replace(
+  'return{brands:s,designers:c,tasks:l,adminAuth:{username:``,password:``},settings:',
+  'let{data:u}=await YZClient.auth.getUser();return{brands:s,designers:c,tasks:l,adminAuth:{username:u?.user?.user_metadata?.username||`admin`,password:``},settings:'
 );
 
 login = login
@@ -74,14 +78,43 @@ login = login
   .replace('className:`st-input`,type:`email`,placeholder:`name@example.com`', 'className:`st-input`,type:n===`designer`?`text`:`email`,placeholder:n===`designer`?`e.g. midlaj`:`name@example.com`')
   .replace('autoComplete:`email`', 'autoComplete:`username`')
   .replace('`Use the designer email invited by YARA OFFICIAL.`', '`Use the User ID and password given by YARA OFFICIAL.`');
+login = login
+  .replace(
+    '[g,_]=(0,b.useState)(``),[v,y]=(0,b.useState)(``),x=e=>',
+    '[g,_]=(0,b.useState)(``),[v,y]=(0,b.useState)(``),[E,T]=(0,b.useState)(``),[A,P]=(0,b.useState)(!1),x=e=>'
+  )
+  .replace(
+    '!i.trim()||!o){d(`Enter both ${n===`designer`?`user ID`:`email`} and password.`)',
+    '!i.trim()||!o){d(`Enter both user ID and password.`)'
+  )
+  .replace(
+    'className:`st-label`,children:n===`designer`?`User ID`:`Email`',
+    'className:`st-label`,children:`User ID`'
+  )
+  .replace(
+    'className:`st-input`,type:n===`designer`?`text`:`email`,placeholder:n===`designer`?`e.g. midlaj`:`name@example.com`',
+    'className:`st-input`,type:`text`,placeholder:n===`designer`?`e.g. midlaj`:`e.g. admin`'
+  )
+  .replace(
+    'C=async()=>{try{await YZCloud.resetPassword(i),d(`Password reset email sent. Check your inbox.`)}catch(e){d(e?.message||`Could not send the reset email.`)}}',
+    'C=async()=>{if(!E.trim()){d(`Enter the administrator recovery email.`);return}try{await YZCloud.resetPassword(E),d(`Password reset email sent. Check your inbox.`),P(!1),T(``)}catch(e){d(e?.message||`Could not send the reset email.`)}}'
+  )
+  .replace(
+    'n===`admin`&&(0,Q.jsx)(`button`,{type:`button`,className:`st-forgotbtn`,onClick:C,children:`Forgot password?`})',
+    'n===`admin`&&(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`button`,{type:`button`,className:`st-forgotbtn`,onClick:()=>P(e=>!e),children:A?`Cancel password reset`:`Forgot password?`}),A&&(0,Q.jsxs)(`div`,{className:`st-recoverybox`,children:[(0,Q.jsx)(`label`,{className:`st-label`,children:`Recovery email`}),(0,Q.jsx)(`input`,{className:`st-input`,type:`email`,placeholder:`name@example.com`,value:E,onChange:e=>T(e.target.value),autoComplete:`email`}),(0,Q.jsx)(`button`,{type:`button`,className:`st-btn st-btn-primary`,onClick:C,children:`Send reset email`})]})]})'
+  )
+  .replace(
+    'n===`admin`?`Use the administrator email invited through Supabase.`:`Use the User ID and password given by YARA OFFICIAL.`',
+    'n===`admin`?`Use your administrator User ID. Recovery email is only needed for password reset.`:`Use the User ID and password given by YARA OFFICIAL.`'
+  );
 login = login.replace(
-  '[g,_]=(0,b.useState)(``),[v,y]=(0,b.useState)(``),x=e=>',
-  '[g,_]=(0,b.useState)(``),[v,y]=(0,b.useState)(``);(0,b.useEffect)(()=>{let e=YZClient?.auth.onAuthStateChange((e,t)=>{(e===`PASSWORD_RECOVERY`||YZRecovery)&&h(!0)}).data?.subscription;return()=>e?.unsubscribe()},[]);let x=e=>'
+  '[g,_]=(0,b.useState)(``),[v,y]=(0,b.useState)(``),[E,T]=(0,b.useState)(``),[A,P]=(0,b.useState)(!1),x=e=>',
+  '[g,_]=(0,b.useState)(``),[v,y]=(0,b.useState)(``),[E,T]=(0,b.useState)(``),[A,P]=(0,b.useState)(!1);(0,b.useEffect)(()=>{let e=YZClient?.auth.onAuthStateChange((e,t)=>{(e===`PASSWORD_RECOVERY`||YZRecovery)&&h(!0)}).data?.subscription;return()=>e?.unsubscribe()},[]);let x=e=>'
 );
 
 adapter = adapter.replace(
   "},async signOut(){YZClient&&await YZClient.auth.signOut()}",
-  "},async createDesigner(e,t,n){let{data:r}=await YZClient.auth.getSession(),i=r?.session?.access_token;if(!i)throw Error(`Your administrator session has expired. Please sign in again.`);let a=await fetch(`/api/designers`,{method:`POST`,headers:{Authorization:`Bearer ${i}`,[`Content-Type`]:`application/json`},body:JSON.stringify({name:e,userId:t,password:n})}),o=await a.json().catch(()=>({}));if(!a.ok)throw Error(o.error||`Could not add the designer.`);return o},async deleteDesigner(e){let{data:t}=await YZClient.auth.getSession(),n=t?.session?.access_token;if(!n)throw Error(`Your administrator session has expired. Please sign in again.`);let r=await fetch(`/api/designers/${encodeURIComponent(e)}`,{method:`DELETE`,headers:{Authorization:`Bearer ${n}`}}),i=await r.json().catch(()=>({}));if(!r.ok)throw Error(i.error||`Could not delete the designer.`);return i},async signOut(){YZClient&&await YZClient.auth.signOut()}"
+  "},async updateUserId(e,t){let{data:n}=await YZClient.auth.getSession(),r=n?.session?.access_token;if(!r)throw Error(`Your administrator session has expired. Please sign in again.`);let i=await fetch(`/api/account/user-id`,{method:`POST`,headers:{Authorization:`Bearer ${r}`,[`Content-Type`]:`application/json`},body:JSON.stringify({userId:e,currentPassword:t})}),a=await i.json().catch(()=>({}));if(!i.ok)throw Error(a.error||`Could not change the User ID.`);return a.user_id},async createDesigner(e,t,n){let{data:r}=await YZClient.auth.getSession(),i=r?.session?.access_token;if(!i)throw Error(`Your administrator session has expired. Please sign in again.`);let a=await fetch(`/api/designers`,{method:`POST`,headers:{Authorization:`Bearer ${i}`,[`Content-Type`]:`application/json`},body:JSON.stringify({name:e,userId:t,password:n})}),o=await a.json().catch(()=>({}));if(!a.ok)throw Error(o.error||`Could not add the designer.`);return o},async deleteDesigner(e){let{data:t}=await YZClient.auth.getSession(),n=t?.session?.access_token;if(!n)throw Error(`Your administrator session has expired. Please sign in again.`);let r=await fetch(`/api/designers/${encodeURIComponent(e)}`,{method:`DELETE`,headers:{Authorization:`Bearer ${n}`}}),i=await r.json().catch(()=>({}));if(!r.ok)throw Error(i.error||`Could not delete the designer.`);return i},async signOut(){YZClient&&await YZClient.auth.signOut()}"
 );
 
 replaceSection("var jZ=", ",RZ=", adapter, "Supabase adapter");
@@ -108,9 +141,17 @@ replaceSection(
 );
 replaceExact(
   "changeOfficialPassword=(t,n)=>t!==e.adminAuth.password?!1:(k({...e,adminAuth:{...e.adminAuth,password:n}}),!0)",
-  "changeOfficialPassword=()=>{alert(`Use Forgot password on the sign-in page to securely change your Supabase password.`);return!1}",
+  "changeOfficialPassword=()=>{alert(`Use Forgot password on the sign-in page to securely change your Supabase password.`);return!1},changeOfficialUserId=async(n,r)=>{let i=await YZCloud.updateUserId(n,r),a={...e,adminAuth:{...e.adminAuth,username:i}};t(a);return i}",
   "Supabase password management"
 );
+replaceExact(
+  "changeAdminPassword:changeOfficialPassword,addBrandDeliverable",
+  "changeAdminPassword:changeOfficialPassword,changeAdminUserId:changeOfficialUserId,addBrandDeliverable",
+  "admin User ID settings handler"
+);
+
+const cloudSettings = 'function YARASettings({data:e,updateSettings:t,changeAdminPassword:n,changeAdminUserId:r}){let[i,a]=(0,b.useState)(e.settings?.studioName||`YARA OFFICIAL`),[o,s]=(0,b.useState)(e.settings?.defaultDesignerPassword||`designer123`),[c,l]=(0,b.useState)(e.settings?.recoveryCode||`YARA-RESET-2026`),[u,d]=(0,b.useState)(e.adminAuth?.username||`admin`),[f,p]=(0,b.useState)(``),[m,h]=(0,b.useState)(``),[g,_]=(0,b.useState)(!1),v=()=>{if(!i.trim()||!o.trim()||!c.trim()){h(`All settings fields are required.`);return}t({studioName:i.trim(),defaultDesignerPassword:o.trim(),recoveryCode:c.trim()}),h(`Settings saved successfully.`)},y=async()=>{let t=u.trim().toLowerCase();if(!/^[a-z0-9._-]{3,32}$/.test(t)){h(`Use 3 to 32 letters, numbers, dots, underscores, or hyphens for the User ID.`);return}if(!f){h(`Enter your current password to confirm this change.`);return}_(true),h(``);try{let n=await r(t,f);d(n),p(``),h(`User ID changed successfully. Use ${n} the next time you sign in.`)}catch(e){h(e?.message||`Could not change the User ID.`)}finally{_(!1)}};return(0,Q.jsxs)(`div`,{className:`st-stack`,children:[(0,Q.jsxs)(`div`,{className:`st-card`,children:[(0,Q.jsx)(`div`,{className:`st-card-title`,children:`Appearance`}),(0,Q.jsx)(`div`,{className:`st-muted`,children:`Choose the interface theme for the login page and studio tracker.`}),(0,Q.jsxs)(`div`,{className:`st-themechoices`,children:[(0,Q.jsx)(`button`,{className:`st-btn ${e.settings?.theme!==`light`?`is-selected`:``}`,onClick:()=>t({theme:`dark`}),children:`Black theme`}),(0,Q.jsx)(`button`,{className:`st-btn ${e.settings?.theme===`light`?`is-selected`:``}`,onClick:()=>t({theme:`light`}),children:`White theme`})]})]}),(0,Q.jsxs)(`div`,{className:`st-settings-grid`,children:[(0,Q.jsxs)(`div`,{className:`st-card`,children:[(0,Q.jsx)(`div`,{className:`st-card-title`,children:`Studio preferences`}),(0,Q.jsx)(`label`,{className:`st-label`,children:`Studio display name`}),(0,Q.jsx)(`input`,{className:`st-input`,value:i,onChange:e=>a(e.target.value)}),(0,Q.jsx)(`label`,{className:`st-label`,children:`Default password for new designers`}),(0,Q.jsx)(`input`,{className:`st-input`,value:o,onChange:e=>s(e.target.value)}),(0,Q.jsx)(`label`,{className:`st-label`,children:`Admin recovery code`}),(0,Q.jsx)(`input`,{className:`st-input`,value:c,onChange:e=>l(e.target.value)}),(0,Q.jsx)(`div`,{className:`st-muted st-settings-note`,children:`Keep this recovery code private.`}),(0,Q.jsx)(`button`,{className:`st-btn st-btn-primary`,onClick:v,children:`Save preferences`})]}),(0,Q.jsxs)(`div`,{className:`st-card`,children:[(0,Q.jsx)(`div`,{className:`st-card-title`,children:`YARA OFFICIAL security`}),(0,Q.jsx)(`div`,{className:`st-muted`,children:`Your recovery email stays unchanged and is never shown on the sign-in form.`}),(0,Q.jsx)(`label`,{className:`st-label`,children:`User ID`}),(0,Q.jsx)(`input`,{className:`st-input`,type:`text`,value:u,onChange:e=>d(e.target.value),autoComplete:`username`}),(0,Q.jsx)(`label`,{className:`st-label`,children:`Current password`}),(0,Q.jsx)(`input`,{className:`st-input`,type:`password`,value:f,onChange:e=>p(e.target.value),autoComplete:`current-password`}),(0,Q.jsx)(`button`,{className:`st-btn st-btn-primary`,onClick:y,disabled:g,children:g?`Changing User ID...`:`Change User ID`}),(0,Q.jsx)(`button`,{className:`st-btn`,style:{marginTop:10},onClick:()=>n(),children:`Password reset information`})]})]}),m&&(0,Q.jsx)(`div`,{className:`st-settings-message`,children:m})]})}';
+replaceSection("function YARASettings(", "function e9(", cloudSettings, "cloud security settings");
 replaceExact(
   'u=()=>{r.push(`0 0 0 rg 24 558 794 30 re f\\nBT /FB 15 Tf 1 1 1 rg 36 568 Td (YARA OFFICIAL - STUDIO TRACKER REPORT) Tj ET\\nBT /F1 8 Tf .3 .3 .3 rg 36 544 Td (${l(Q7(t))} | Complete operational report) Tj ET\\n`),i=r.length-1,o=530,a=0}',
   'u=()=>{r.push(`1 1 1 rg 0 0 595 842 re f\\nq 240 0 0 48 178 770 cm /Im1 Do Q\\n.84 .84 .84 rg 94 750 407 12 re f\\nBT /F1 7 Tf 0 0 0 rg 273 753 Td (Monthly Report) Tj ET\\nBT /F1 8 Tf .3 .3 .3 rg 24 733 Td (${l(Q7(t))} | Complete operational report) Tj ET\\n`),i=r.length-1,o=716,a=0}',
@@ -170,11 +211,11 @@ fs.writeFileSync(output, source);
 for (const htmlPath of ["dist/index.html", "dist/client/index.html"]) {
   let html = fs.readFileSync(htmlPath, "utf8");
   html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/g, "");
-  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v35.js"></script>');
+  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v36.js"></script>');
   fs.writeFileSync(htmlPath, html);
 }
 
-const sw = `const YARA_VERSION = "v35";
+const sw = `const YARA_VERSION = "v36";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -203,7 +244,7 @@ const registerSw = `if ("serviceWorker" in navigator) {
 }`;
 fs.writeFileSync("dist/registerSW.js", registerSw);
 
-fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v35.js");
+fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v36.js");
 fs.copyFileSync("dist/sw.js", "dist/client/sw.js");
 fs.copyFileSync("dist/registerSW.js", "dist/client/registerSW.js");
 

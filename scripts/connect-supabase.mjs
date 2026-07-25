@@ -1,12 +1,23 @@
 import fs from "node:fs";
 
 const input = "dist/assets/index-yara-black-v22.js";
-const output = "dist/assets/index-yara-cloud-v37.js";
+const output = "dist/assets/index-yara-cloud-v38.js";
 let source = fs.readFileSync(input, "utf8");
 const printLogoHex = fs.readFileSync("scripts/yara-print-logo.hex", "utf8").trim();
 
 function replaceExact(find, replacement, label) {
   const count = source.split(find).length - 1;
+  if (count === 0 && label === "restore active Supabase session after reload") {
+    const messageAt = source.indexOf("Could not connect to storage");
+    const suffix = "}finally{r(!1)}})()},[])";
+    const suffixAt = source.indexOf(suffix, messageAt);
+    if (messageAt < 0 || suffixAt < 0) throw new Error(`${label}: startup block not found`);
+    source =
+      source.slice(0, suffixAt) +
+      "}try{let e=await YZCloud.restoreSession();e&&(e.data&&t(z7(e.data)),s({role:e.role,designerId:e.designerId}))}catch{}finally{r(!1)}})()},[])" +
+      source.slice(suffixAt + suffix.length);
+    return;
+  }
   if (count !== 1) throw new Error(`${label}: expected one match, found ${count}`);
   source = source.replace(find, replacement);
 }
@@ -59,6 +70,10 @@ adapter = adapter
     'async updatePassword(e){if(e.length<8)throw Error(`Use at least 8 characters.`);let{data:t,error:n}=await YZClient.auth.getSession();if(n)throw n;if(!t?.session){let t=new URLSearchParams(location.search).get(`code`);if(t){let{error:e}=await YZClient.auth.exchangeCodeForSession(t);if(e)throw Error(`This reset link has expired or was already used. Request a new password reset email.`)}}let{data:r,error:i}=await YZClient.auth.getSession();if(i)throw i;if(!r?.session)throw Error(`The recovery link is not ready or has expired. Open the newest reset email link and try again.`);let{error:a}=await YZClient.auth.updateUser({password:e});if(a)throw a;history.replaceState({},document.title,location.pathname),YZRecovery=!1;let o=await YZCurrentProfile(),s=await YZLoadState();return{role:o.role,designerId:o.role===`designer`?o.id:void 0,data:s}}'
   );
 
+adapter = adapter.replace(
+  'YZCloud={async login(e,t,n){',
+  'YZCloud={async restoreSession(){if(!YZClient)return null;let{data:e,error:t}=await YZClient.auth.getSession();if(t||!e?.session)return null;let n=await YZCurrentProfile(),r=await YZLoadState();return{role:n.role,designerId:n.role===`designer`?n.id:void 0,data:r}},async login(e,t,n){'
+);
 adapter = adapter.replace(
   'async login(e,t,n){if(!YZClient)throw Error(`Supabase could not load. Check your internet connection.`);let{error:r}=await YZClient.auth.signInWithPassword({email:e.trim(),password:t});if(r)throw r;let i=await YZCurrentProfile();if(i.role!==n)throw await YZClient.auth.signOut(),Error(n===`admin`?`This account is not a YARA administrator.`:`This account is not a designer.`);let a=await YZLoadState();return{role:i.role,designerId:i.role===`designer`?i.id:void 0,data:a}}',
   'async login(e,t,n){if(!YZClient)throw Error(`Supabase could not load. Check your internet connection.`);let r=e.trim().toLowerCase();if(n===`admin`){let e=await fetch(`/api/auth/login`,{method:`POST`,headers:{[`Content-Type`]:`application/json`},body:JSON.stringify({userId:r,password:t})}),n=await e.json().catch(()=>({}));if(!e.ok)throw Error(n.error||`Sign in failed.`);let{error:i}=await YZClient.auth.setSession({access_token:n.access_token,refresh_token:n.refresh_token});if(i)throw i}else{let e=r.includes(`@`)?r:`${r}@designer.yaraofficial.com`,{error:n}=await YZClient.auth.signInWithPassword({email:e,password:t});if(n)throw n}let i=await YZCurrentProfile();if(i.role!==n)throw await YZClient.auth.signOut(),Error(n===`admin`?`This account is not a YARA administrator.`:`This account is not a designer.`);let a=await YZLoadState();return{role:i.role,designerId:i.role===`designer`?i.id:void 0,data:a}}'
@@ -126,6 +141,11 @@ replaceSection("function H7(", "function U7(", login, "Supabase login");
 replaceSection("function J7(", "function Y7(", designers, "cloud designer form");
 replaceExact("M7=()=>Math.random().toString(36).slice(2,10)", "M7=()=>crypto.randomUUID()", "UUID generation");
 replaceExact("let D=e=>s(e),O=()=>{s(null),p(`dashboard`)}", "let D=e=>{e.data&&t(z7(e.data)),s({role:e.role,designerId:e.designerId})},O=()=>{YZCloud.signOut(),s(null),p(`dashboard`)}", "cloud session handoff");
+replaceExact(
+  '}catch{let e=L7();try{await LZ.set(A7,JSON.stringify(e))}catch{a(`Could not connect to storage â€” working in-memory only, changes won\'t be saved.`)}t(e)}finally{r(!1)}})()},[])',
+  '}catch{let e=L7();try{await LZ.set(A7,JSON.stringify(e))}catch{a(`Could not connect to storage â€” working in-memory only, changes won\'t be saved.`)}t(e)}try{let e=await YZCloud.restoreSession();e&&(e.data&&t(z7(e.data)),s({role:e.role,designerId:e.designerId}))}catch{}finally{r(!1)}})()},[])',
+  "restore active Supabase session after reload"
+);
 replaceExact(
   'k=(0,b.useCallback)(async e=>{t(e);try{await LZ.set(A7,JSON.stringify(e))}catch{a(`Changes are showing locally but couldn\'t be saved to shared storage.`)}},[])',
   'k=(0,b.useCallback)(async e=>{t(e);try{await LZ.set(A7,JSON.stringify(e)),a(null)}catch{a(`Changes are showing locally but couldn\'t be saved to shared storage.`)}},[])',
@@ -215,11 +235,11 @@ fs.writeFileSync(output, source);
 for (const htmlPath of ["dist/index.html", "dist/client/index.html"]) {
   let html = fs.readFileSync(htmlPath, "utf8");
   html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/g, "");
-  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v37.js"></script>');
+  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v38.js"></script>');
   fs.writeFileSync(htmlPath, html);
 }
 
-const sw = `const YARA_VERSION = "v37";
+const sw = `const YARA_VERSION = "v38";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -248,7 +268,7 @@ const registerSw = `if ("serviceWorker" in navigator) {
 }`;
 fs.writeFileSync("dist/registerSW.js", registerSw);
 
-fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v37.js");
+fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v38.js");
 fs.copyFileSync("dist/sw.js", "dist/client/sw.js");
 fs.copyFileSync("dist/registerSW.js", "dist/client/registerSW.js");
 

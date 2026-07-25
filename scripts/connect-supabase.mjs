@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
 const input = "dist/assets/index-yara-black-v22.js";
-const output = "dist/assets/index-yara-cloud-v36.js";
+const output = "dist/assets/index-yara-cloud-v37.js";
 let source = fs.readFileSync(input, "utf8");
 const printLogoHex = fs.readFileSync("scripts/yara-print-logo.hex", "utf8").trim();
 
@@ -56,7 +56,7 @@ adapter = adapter
   )
   .replace(
     'async updatePassword(e){if(e.length<8)throw Error(`Use at least 8 characters.`);let{error:t}=await YZClient.auth.updateUser({password:e});if(t)throw t;await YZClient.auth.signOut(),history.replaceState({},document.title,location.pathname),YZRecovery=!1}',
-    'async updatePassword(e){if(e.length<8)throw Error(`Use at least 8 characters.`);let{data:t,error:n}=await YZClient.auth.getSession();if(n)throw n;if(!t?.session){let t=new URLSearchParams(location.search).get(`code`);if(t){let{error:e}=await YZClient.auth.exchangeCodeForSession(t);if(e)throw Error(`This reset link has expired or was already used. Request a new password reset email.`)}}let{data:r,error:i}=await YZClient.auth.getSession();if(i)throw i;if(!r?.session)throw Error(`The recovery link is not ready or has expired. Open the newest reset email link and try again.`);let{error:a}=await YZClient.auth.updateUser({password:e});if(a)throw a;await YZClient.auth.signOut(),history.replaceState({},document.title,location.pathname),YZRecovery=!1}'
+    'async updatePassword(e){if(e.length<8)throw Error(`Use at least 8 characters.`);let{data:t,error:n}=await YZClient.auth.getSession();if(n)throw n;if(!t?.session){let t=new URLSearchParams(location.search).get(`code`);if(t){let{error:e}=await YZClient.auth.exchangeCodeForSession(t);if(e)throw Error(`This reset link has expired or was already used. Request a new password reset email.`)}}let{data:r,error:i}=await YZClient.auth.getSession();if(i)throw i;if(!r?.session)throw Error(`The recovery link is not ready or has expired. Open the newest reset email link and try again.`);let{error:a}=await YZClient.auth.updateUser({password:e});if(a)throw a;history.replaceState({},document.title,location.pathname),YZRecovery=!1;let o=await YZCurrentProfile(),s=await YZLoadState();return{role:o.role,designerId:o.role===`designer`?o.id:void 0,data:s}}'
   );
 
 adapter = adapter.replace(
@@ -110,6 +110,10 @@ login = login
 login = login.replace(
   '[g,_]=(0,b.useState)(``),[v,y]=(0,b.useState)(``),[E,T]=(0,b.useState)(``),[A,P]=(0,b.useState)(!1),x=e=>',
   '[g,_]=(0,b.useState)(``),[v,y]=(0,b.useState)(``),[E,T]=(0,b.useState)(``),[A,P]=(0,b.useState)(!1);(0,b.useEffect)(()=>{let e=YZClient?.auth.onAuthStateChange((e,t)=>{(e===`PASSWORD_RECOVERY`||YZRecovery)&&h(!0)}).data?.subscription;return()=>e?.unsubscribe()},[]);let x=e=>'
+);
+login = login.replace(
+  'try{await YZCloud.updatePassword(g),h(!1),_(``),y(``),d(`Password changed. Sign in with your new password.`)}',
+  'try{let e=await YZCloud.updatePassword(g);h(!1),_(``),y(``),d(`Password changed. Opening your dashboard...`),t(e)}'
 );
 
 adapter = adapter.replace(
@@ -211,11 +215,11 @@ fs.writeFileSync(output, source);
 for (const htmlPath of ["dist/index.html", "dist/client/index.html"]) {
   let html = fs.readFileSync(htmlPath, "utf8");
   html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/g, "");
-  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v36.js"></script>');
+  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v37.js"></script>');
   fs.writeFileSync(htmlPath, html);
 }
 
-const sw = `const YARA_VERSION = "v36";
+const sw = `const YARA_VERSION = "v37";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -244,7 +248,7 @@ const registerSw = `if ("serviceWorker" in navigator) {
 }`;
 fs.writeFileSync("dist/registerSW.js", registerSw);
 
-fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v36.js");
+fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v37.js");
 fs.copyFileSync("dist/sw.js", "dist/client/sw.js");
 fs.copyFileSync("dist/registerSW.js", "dist/client/registerSW.js");
 

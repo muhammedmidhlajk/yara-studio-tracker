@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
 const input = "dist/assets/index-yara-black-v22.js";
-const output = "dist/assets/index-yara-cloud-v42.js";
+const output = "dist/assets/index-yara-cloud-v43.js";
 let source = fs.readFileSync(input, "utf8");
 const printLogoHex = fs.readFileSync("scripts/yara-print-logo.hex", "utf8").trim();
 
@@ -175,7 +175,7 @@ replaceExact(
 );
 
 const cloudSettings = 'function YARASettings({data:e,updateSettings:t,changeAdminPassword:n,changeAdminUserId:r}){let[i,a]=(0,b.useState)(e.settings?.studioName||`YARA OFFICIAL`),[o,s]=(0,b.useState)(e.settings?.defaultDesignerPassword||`designer123`),[c,l]=(0,b.useState)(e.settings?.recoveryCode||`YARA-RESET-2026`),[u,d]=(0,b.useState)(e.adminAuth?.username||`admin`),[f,p]=(0,b.useState)(``),[m,h]=(0,b.useState)(``),[g,_]=(0,b.useState)(!1),v=()=>{if(!i.trim()||!o.trim()||!c.trim()){h(`All settings fields are required.`);return}t({studioName:i.trim(),defaultDesignerPassword:o.trim(),recoveryCode:c.trim()}),h(`Settings saved successfully.`)},y=async()=>{let t=u.trim().toLowerCase();if(!/^[a-z0-9._-]{3,32}$/.test(t)){h(`Use 3 to 32 letters, numbers, dots, underscores, or hyphens for the User ID.`);return}if(!f){h(`Enter your current password to confirm this change.`);return}_(true),h(``);try{let n=await r(t,f);d(n),p(``),h(`User ID changed successfully. Use ${n} the next time you sign in.`)}catch(e){h(e?.message||`Could not change the User ID.`)}finally{_(!1)}};return(0,Q.jsxs)(`div`,{className:`st-stack`,children:[(0,Q.jsxs)(`div`,{className:`st-card`,children:[(0,Q.jsx)(`div`,{className:`st-card-title`,children:`Appearance`}),(0,Q.jsx)(`div`,{className:`st-muted`,children:`Choose the interface theme for the login page and studio tracker.`}),(0,Q.jsxs)(`div`,{className:`st-themechoices`,children:[(0,Q.jsx)(`button`,{className:`st-btn ${e.settings?.theme!==`light`?`is-selected`:``}`,onClick:()=>t({theme:`dark`}),children:`Black theme`}),(0,Q.jsx)(`button`,{className:`st-btn ${e.settings?.theme===`light`?`is-selected`:``}`,onClick:()=>t({theme:`light`}),children:`White theme`})]})]}),(0,Q.jsxs)(`div`,{className:`st-settings-grid`,children:[(0,Q.jsxs)(`div`,{className:`st-card`,children:[(0,Q.jsx)(`div`,{className:`st-card-title`,children:`Studio preferences`}),(0,Q.jsx)(`label`,{className:`st-label`,children:`Studio display name`}),(0,Q.jsx)(`input`,{className:`st-input`,value:i,onChange:e=>a(e.target.value)}),(0,Q.jsx)(`label`,{className:`st-label`,children:`Default password for new designers`}),(0,Q.jsx)(`input`,{className:`st-input`,value:o,onChange:e=>s(e.target.value)}),(0,Q.jsx)(`label`,{className:`st-label`,children:`Admin recovery code`}),(0,Q.jsx)(`input`,{className:`st-input`,value:c,onChange:e=>l(e.target.value)}),(0,Q.jsx)(`div`,{className:`st-muted st-settings-note`,children:`Keep this recovery code private.`}),(0,Q.jsx)(`button`,{className:`st-btn st-btn-primary`,onClick:v,children:`Save preferences`})]}),(0,Q.jsxs)(`div`,{className:`st-card`,children:[(0,Q.jsx)(`div`,{className:`st-card-title`,children:`YARA OFFICIAL security`}),(0,Q.jsx)(`div`,{className:`st-muted`,children:`Your recovery email stays unchanged and is never shown on the sign-in form.`}),(0,Q.jsx)(`label`,{className:`st-label`,children:`User ID`}),(0,Q.jsx)(`input`,{className:`st-input`,type:`text`,value:u,onChange:e=>d(e.target.value),autoComplete:`username`}),(0,Q.jsx)(`label`,{className:`st-label`,children:`Current password`}),(0,Q.jsx)(`input`,{className:`st-input`,type:`password`,value:f,onChange:e=>p(e.target.value),autoComplete:`current-password`}),(0,Q.jsx)(`button`,{className:`st-btn st-btn-primary`,onClick:y,disabled:g,children:g?`Changing User ID...`:`Change User ID`}),(0,Q.jsx)(`button`,{className:`st-btn`,style:{marginTop:10},onClick:()=>n(),children:`Password reset information`})]})]}),m&&(0,Q.jsx)(`div`,{className:`st-settings-message`,children:m})]})}';
-replaceSection("function YARASettings(", "function e9(", cloudSettings, "cloud security settings");
+replaceSection("function YARASettings(", "function W7(", cloudSettings, "cloud security settings");
 replaceExact(
   'u=()=>{r.push(`0 0 0 rg 24 558 794 30 re f\\nBT /FB 15 Tf 1 1 1 rg 36 568 Td (YARA OFFICIAL - STUDIO TRACKER REPORT) Tj ET\\nBT /F1 8 Tf .3 .3 .3 rg 36 544 Td (${l(Q7(t))} | Complete operational report) Tj ET\\n`),i=r.length-1,o=530,a=0}',
   'u=()=>{r.push(`1 1 1 rg 0 0 595 842 re f\\nq 240 0 0 48 178 770 cm /Im1 Do Q\\n.84 .84 .84 rg 94 750 407 12 re f\\nBT /F1 7 Tf 0 0 0 rg 273 753 Td (Monthly Report) Tj ET\\nBT /F1 8 Tf .3 .3 .3 rg 24 733 Td (${l(Q7(t))} | Complete operational report) Tj ET\\n`),i=r.length-1,o=716,a=0}',
@@ -235,11 +235,11 @@ fs.writeFileSync(output, source);
 for (const htmlPath of ["dist/index.html", "dist/client/index.html"]) {
   let html = fs.readFileSync(htmlPath, "utf8");
   html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/g, "");
-  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v42.js"></script>');
+  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v43.js"></script>');
   fs.writeFileSync(htmlPath, html);
 }
 
-const sw = `const YARA_VERSION = "v42";
+const sw = `const YARA_VERSION = "v43";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -266,7 +266,7 @@ const registerSw = `if ("serviceWorker" in navigator) {
 }`;
 fs.writeFileSync("dist/registerSW.js", registerSw);
 
-fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v42.js");
+fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v43.js");
 fs.copyFileSync("dist/sw.js", "dist/client/sw.js");
 fs.copyFileSync("dist/registerSW.js", "dist/client/registerSW.js");
 

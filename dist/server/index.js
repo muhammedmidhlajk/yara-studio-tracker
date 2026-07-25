@@ -38,6 +38,7 @@ const validUserId = (value) => /^[a-z0-9._-]{3,32}$/.test(value);
 async function getAdminAccount(env) {
   const headers = {
     apikey: env.SUPABASE_SECRET_KEY,
+    "user-agent": "yara-studio-tracker-server/1.0",
   };
   const profileResponse = await fetch(
     `${env.SUPABASE_URL}/rest/v1/profiles?role=eq.admin&select=id,login_email&limit=1`,
@@ -157,6 +158,7 @@ async function changeAdminUserId(request, env) {
   }
   const adminHeaders = {
     apikey: env.SUPABASE_SECRET_KEY,
+    "user-agent": "yara-studio-tracker-server/1.0",
     "content-type": "application/json",
   };
   const updateResponse = await fetch(
@@ -232,6 +234,7 @@ async function createDesigner(request, env) {
 
   const adminHeaders = {
     apikey: env.SUPABASE_SECRET_KEY,
+    "user-agent": "yara-studio-tracker-server/1.0",
     "content-type": "application/json",
   };
   const createResponse = await fetch(`${env.SUPABASE_URL}/auth/v1/admin/users`, {
@@ -316,6 +319,7 @@ async function deleteDesigner(request, env, designerId) {
 
   const adminHeaders = {
     apikey: env.SUPABASE_SECRET_KEY,
+    "user-agent": "yara-studio-tracker-server/1.0",
     "content-type": "application/json",
   };
   const taskDelete = await fetch(

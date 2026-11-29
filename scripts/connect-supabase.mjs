@@ -143,9 +143,6 @@ replaceSection("function J7(", "function Y7(", designers, "cloud designer form")
 replaceExact("function U7(", yaraAI + "function U7(", "Yara AI panel");
 const enhancedYaraAI = fs.readFileSync("scripts/yara-ai-enhanced.txt", "utf8").trim();
 source = source.replace(/function YaraAI\([\s\S]*?\}function U7\(/, enhancedYaraAI + "function U7(");
-source = source.replace('Start voice conversation', 'Tap mic to start live conversation');
-source = source.replace('st-btn st-btn-primary st-ai-mic', 'st-btn st-btn-primary st-ai-mic st-ai-live-mic');
-source = source.replace('children:[(0,Q.jsxs)("div",{className:"st-card st-yara-ai-card"', 'children:[(0,Q.jsx)("style",{children:".st-ai-live-mic{position:relative;min-height:330px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#090909;border:1px solid #292929;border-radius:22px;color:#fff;overflow:hidden}.st-ai-live-mic:before,.st-ai-live-mic:after{content:\"\";position:absolute;width:245px;height:245px;border:1px solid #292929;border-radius:50%;opacity:.8}.st-ai-live-mic:after{width:185px;height:185px;border-color:#3b3b3b}.st-ai-live-mic .st-ai-mic-orb{position:relative;z-index:2;display:grid;place-items:center;width:104px;height:104px;border-radius:50%;background:#fff;color:#000;font-size:38px;box-shadow:0 0 0 8px #161616,0 0 0 9px #343434}.st-ai-live-mic.is-listening .st-ai-mic-orb{animation:st-ai-pulse 1.1s ease-in-out infinite}@keyframes st-ai-pulse{50%{transform:scale(1.06);box-shadow:0 0 0 12px #161616,0 0 0 13px #666}}"}),(0,Q.jsxs)("div",{className:"st-card st-yara-ai-card"');
 replaceExact(
   "{id:`settings`,label:`Settings`,icon:YARASettingsIcon}",
   "{id:`settings`,label:`Settings`,icon:YARASettingsIcon},{id:`yara-ai`,label:`Yara AI`,icon:YARASettingsIcon}",

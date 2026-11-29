@@ -6,7 +6,7 @@
     { "src": "dist/**", "use": "@vercel/static" }
   ],
   "routes": [
-    { "src": "/api/(.*)", "dest": "/dist/api/$1" },
+    { "src": "/api/yara-ai", "dest": "/api/yara-ai.js" },
     { "src": "/(.*)", "dest": "/dist/$1" }
   ]
 }

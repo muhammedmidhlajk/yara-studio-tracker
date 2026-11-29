@@ -143,6 +143,8 @@ replaceSection("function J7(", "function Y7(", designers, "cloud designer form")
 replaceExact("function U7(", yaraAI + "function U7(", "Yara AI panel");
 const enhancedYaraAI = fs.readFileSync("scripts/yara-ai-enhanced.txt", "utf8").trim();
 source = source.replace(/function YaraAI\([\s\S]*?\}function U7\(/, enhancedYaraAI + "function U7(");
+source = source.replace('className:"st-btn st-btn-primary st-ai-mic"', 'className:"st-btn st-btn-primary st-ai-mic",style:{minHeight:330,width:"100%",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:24,background:"#090909",border:"1px solid #292929",borderRadius:22,color:"#fff",position:"relative",overflow:"hidden"}}');
+source = source.replace('className:"st-ai-mic-orb "+(r?"is-listening":"")', 'className:"st-ai-mic-orb "+(r?"is-listening":""),style:{display:"grid",placeItems:"center",width:104,height:104,borderRadius:"50%",background:"#fff",color:"#000",fontSize:38,boxShadow:"0 0 0 8px #161616,0 0 0 9px #343434",position:"relative",zIndex:2}}');
 replaceExact(
   "{id:`settings`,label:`Settings`,icon:YARASettingsIcon}",
   "{id:`settings`,label:`Settings`,icon:YARASettingsIcon},{id:`yara-ai`,label:`Yara AI`,icon:YARASettingsIcon}",

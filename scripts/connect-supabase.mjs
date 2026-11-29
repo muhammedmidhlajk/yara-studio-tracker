@@ -141,6 +141,8 @@ replaceSection("var jZ=", ",RZ=", adapter, "Supabase adapter");
 replaceSection("function H7(", "function U7(", login, "Supabase login");
 replaceSection("function J7(", "function Y7(", designers, "cloud designer form");
 replaceExact("function U7(", yaraAI + "function U7(", "Yara AI panel");
+const enhancedYaraAI = fs.readFileSync("scripts/yara-ai-enhanced.txt", "utf8").trim();
+source = source.replace(/function YaraAI\([\s\S]*?\}function U7\(/, enhancedYaraAI + "function U7(");
 replaceExact(
   "{id:`settings`,label:`Settings`,icon:YARASettingsIcon}",
   "{id:`settings`,label:`Settings`,icon:YARASettingsIcon},{id:`yara-ai`,label:`Yara AI`,icon:YARASettingsIcon}",

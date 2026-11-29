@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
 const input = "dist/assets/index-yara-black-v22.js";
-const output = "dist/assets/index-yara-cloud-v43.js";
+const output = "dist/assets/index-yara-cloud-v44.js";
 let source = fs.readFileSync(input, "utf8");
 const printLogoHex = fs.readFileSync("scripts/yara-print-logo.hex", "utf8").trim();
 
@@ -55,6 +55,7 @@ adapter = adapter.replace(
 );
 let login = fs.readFileSync("scripts/cloud-login.txt", "utf8").trim();
 const designers = fs.readFileSync("scripts/cloud-designers.txt", "utf8").trim();
+const yaraAI = 'function YaraAI({data:e}){let[t,n]=(0,b.useState)(``),[r,i]=(0,b.useState)(!1),[a,o]=(0,b.useState)(!1),[s,c]=(0,b.useState)([]),[l,u]=(0,b.useState)(``),d=typeof window<`u`&&(window.SpeechRecognition||window.webkitSpeechRecognition),f=()=>{if(!d){u(`Voice recognition is not supported in this browser. Use Chrome or Edge.`);return}let e=new d;e.continuous=!1,e.interimResults=!0,e.lang=`en-IN`,e.onstart=()=>{i(!0),u(`Listening…`)},e.onresult=t=>{let e=Array.from(t.results).map(e=>e[0].transcript).join(` `);n(e)},e.onerror=e=>{i(!1),u(e.error===`not-allowed`?`Microphone permission was denied.`:`Voice recognition stopped. Try again.`)},e.onend=()=>{i(!1),u(`Voice captured. Review the proposed action before approving.`)},e.start()};return(0,Q.jsxs)(`div`,{className:`st-stack`,children:[(0,Q.jsxs)(`div`,{className:`st-card st-yara-ai-card`,children:[(0,Q.jsxs)(`div`,{className:`st-card-title-row`,children:[(0,Q.jsxs)(`div`,{className:`st-card-title`,children:[`Yara AI`,(0,Q.jsx)(`span`,{className:`st-ai-badge`,children:`VOICE`})]}),(0,Q.jsx)(`span`,{className:`st-muted`,children:`Approval required`})]}),(0,Q.jsx)(`p`,{className:`st-muted`,children:`Speak a question or describe a project change. Nothing is changed until you approve it.`}),(0,Q.jsxs)(`button`,{className:`st-btn st-btn-primary st-ai-mic`,onClick:f,disabled:r,children:[(0,Q.jsx)(`span`,{className:`st-ai-mic-orb ${r?`is-listening`:``}`,children:r?`◉`:`◉`}),r?` Listening…`:` Start voice conversation`]}),r&&(0,Q.jsx)(`div`,{className:`st-ai-wave`,children:Array.from({length:18},(e,t)=>(0,Q.jsx)(`i`,{style:{animationDelay:`${t*45}ms`}},t))}),u&&(0,Q.jsx)(`div`,{className:`st-settings-message`,children:l})]}),(0,Q.jsxs)(`div`,{className:`st-card`,children:[(0,Q.jsx)(`div`,{className:`st-card-title`,children:`Voice transcript`}),(0,Q.jsx)(`textarea`,{className:`st-input st-ai-transcript`,value:t,onChange:e=>n(e.target.value),placeholder:`Example: add a task for Lumen Coffee Co. and assign it to Aisha for Friday…`}),(0,Q.jsx)(`div`,{className:`st-ai-approval`,children:t.trim()?(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`div`,{className:`st-ai-proposal`,children:(0,Q.jsxs)(Q.Fragment,{children:[(0,Q.jsx)(`strong`,{children:`Proposed command`}),(0,Q.jsx)(`span`,{children:t})]} )}),(0,Q.jsxs)(`div`,{className:`st-ai-actions`,children:[(0,Q.jsx)(`button`,{className:`st-btn st-btn-primary`,onClick:()=>{c([...s,{text:t,at:new Date().toISOString()}]),o(!0)},children:`Approve and save voice note`}),(0,Q.jsx)(`button`,{className:`st-btn`,onClick:()=>{n(``),o(!1)},children:`Clear`})]})]}):(0,Q.jsx)(`div`,{className:`st-muted`,children:`Your approved voice notes will appear here.`})}),(0,Q.jsx)(`div`,{className:`st-ai-note-list`,children:s.map((e,t)=>(0,Q.jsxs)(`div`,{className:`st-ai-note`,children:[(0,Q.jsx)(`span`,{children:`Approved`}),e.text]},t))}),a&&(0,Q.jsx)(`div`,{className:`st-settings-message`,children:`Approved. This voice note was saved in this session. Review the proposed command before applying project-data changes.`})]})]})}';
 
 adapter = adapter
   .replace(
@@ -139,6 +140,17 @@ adapter = adapter.replace(
 replaceSection("var jZ=", ",RZ=", adapter, "Supabase adapter");
 replaceSection("function H7(", "function U7(", login, "Supabase login");
 replaceSection("function J7(", "function Y7(", designers, "cloud designer form");
+replaceExact("function U7(", yaraAI + "function U7(", "Yara AI panel");
+replaceExact(
+  "{id:`settings`,label:`Settings`,icon:YARASettingsIcon}",
+  "{id:`settings`,label:`Settings`,icon:YARASettingsIcon},{id:`yara-ai`,label:`Yara AI`,icon:YARASettingsIcon}",
+  "Yara AI navigation tab"
+);
+replaceExact(
+  "n===`settings`&&(0,Q.jsx)(YARASettings,{...e})",
+  "n===`settings`&&(0,Q.jsx)(YARASettings,{...e}),n===`yara-ai`&&(0,Q.jsx)(YaraAI,{...e})",
+  "Yara AI route"
+);
 replaceExact("M7=()=>Math.random().toString(36).slice(2,10)", "M7=()=>crypto.randomUUID()", "UUID generation");
 replaceExact("let D=e=>s(e),O=()=>{s(null),p(`dashboard`)}", "let D=e=>{e.data&&t(z7(e.data)),s({role:e.role,designerId:e.designerId})},O=()=>{YZCloud.signOut(),s(null),p(`dashboard`)}", "cloud session handoff");
 replaceExact(
@@ -235,11 +247,11 @@ fs.writeFileSync(output, source);
 for (const htmlPath of ["dist/index.html", "dist/client/index.html"]) {
   let html = fs.readFileSync(htmlPath, "utf8");
   html = html.replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2"><\/script>/g, "");
-  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v43.js"></script>');
+  html = html.replace(/<script type="module"[^>]*src="\/assets\/index-[^"]+\.js"><\/script>/, '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" crossorigin src="/assets/index-yara-cloud-v44.js"></script>');
   fs.writeFileSync(htmlPath, html);
 }
 
-const sw = `const YARA_VERSION = "v43";
+const sw = `const YARA_VERSION = "v44";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -266,7 +278,7 @@ const registerSw = `if ("serviceWorker" in navigator) {
 }`;
 fs.writeFileSync("dist/registerSW.js", registerSw);
 
-fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v43.js");
+fs.copyFileSync(output, "dist/client/assets/index-yara-cloud-v44.js");
 fs.copyFileSync("dist/sw.js", "dist/client/sw.js");
 fs.copyFileSync("dist/registerSW.js", "dist/client/registerSW.js");
 

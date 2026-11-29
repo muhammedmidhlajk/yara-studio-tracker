@@ -1,4 +1,4 @@
-const YARA_VERSION = "v43";
+const YARA_VERSION = "v44";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {

@@ -143,6 +143,7 @@ replaceSection("function J7(", "function Y7(", designers, "cloud designer form")
 replaceExact("function U7(", yaraAI + "function U7(", "Yara AI panel");
 const enhancedYaraAI = fs.readFileSync("scripts/yara-ai-enhanced.txt", "utf8").trim();
 source = source.replace(/function YaraAI\([\s\S]*?\}function U7\(/, enhancedYaraAI + "function U7(");
+source = source.replace('let e=t.trim();window.speechSynthesis&&e&&window.speechSynthesis.speak(new SpeechSynthesisUtterance("I heard: "+e+". Review the proposal before approving."))','let e=t.trim();if(e){let n=e.toLowerCase(),r=n.includes("analy")?"I can analyze the current board and prepare a proposal.":n.includes("change")||n.includes("edit")||n.includes("move")?"I prepared a change proposal. Review it and approve before saving.":"I heard your request. You can ask me to analyze work or prepare an edit.";a(r),window.speechSynthesis&&window.speechSynthesis.speak(new SpeechSynthesisUtterance(r))}');
 replaceExact(
   "{id:`settings`,label:`Settings`,icon:YARASettingsIcon}",
   "{id:`settings`,label:`Settings`,icon:YARASettingsIcon},{id:`yara-ai`,label:`Yara AI`,icon:YARASettingsIcon}",

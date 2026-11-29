@@ -244,6 +244,7 @@ replaceCount('for(let e=1;e<=M;e++)', 'for(let e=1;e<=W;e++)', 2, "include logo 
 replaceExact('xref\\n0 ${M+1}', 'xref\\n0 ${W+1}', "include logo in PDF xref count");
 replaceExact('/Size ${M+1}', '/Size ${W+1}', "include logo in PDF trailer size");
 
+source = source.replace('e.onend=()=>{i(!1),u("Voice captured. Review the proposal before approving any change.")}', 'e.onend=()=>{i(!1),u("Voice captured. Yara AI is preparing a reply.");let t=document.querySelector(".st-ai-transcript")?.value||"";window.speechSynthesis&&t&&window.speechSynthesis.speak(new SpeechSynthesisUtterance("I heard: "+t+". Review the proposal, then approve it before any project change."))}');
 fs.writeFileSync(output, source);
 
 for (const htmlPath of ["dist/index.html", "dist/client/index.html"]) {
